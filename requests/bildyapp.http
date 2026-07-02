@@ -1,0 +1,223 @@
+@baseUrl = http://localhost:3000
+@accessToken = PEGA_AQUI_TU_ACCESS_TOKEN
+@refreshToken = PEGA_AQUI_TU_REFRESH_TOKEN
+@clientId = PEGA_AQUI_CLIENT_ID
+@projectId = PEGA_AQUI_PROJECT_ID
+@deliveryNoteId = PEGA_AQUI_DELIVERY_NOTE_ID
+
+### Health
+GET {{baseUrl}}/health
+
+### Swagger
+GET {{baseUrl}}/api-docs
+
+### Registrar usuario
+POST {{baseUrl}}/api/user/register
+Content-Type: application/json
+
+{
+  "email": "jaime@example.com",
+  "password": "Password123"
+}
+
+### Validar email
+PUT {{baseUrl}}/api/user/validation
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "code": "123456"
+}
+
+### Login
+POST {{baseUrl}}/api/user/login
+Content-Type: application/json
+
+{
+  "email": "jaime@example.com",
+  "password": "Password123"
+}
+
+### Datos personales
+PUT {{baseUrl}}/api/user/register
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Jaime",
+  "lastName": "Pérez",
+  "nif": "12345678Z",
+  "address": {
+    "street": "Gran Vía",
+    "number": "10",
+    "postal": "28013",
+    "city": "Madrid",
+    "province": "Madrid"
+  }
+}
+
+### Datos de compañía
+PATCH {{baseUrl}}/api/user/company
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "isFreelance": false,
+  "name": "BildyApp SL",
+  "cif": "B12345678",
+  "address": {
+    "street": "Gran Vía",
+    "number": "10",
+    "postal": "28013",
+    "city": "Madrid",
+    "province": "Madrid"
+  }
+}
+
+### Obtener usuario
+GET {{baseUrl}}/api/user
+Authorization: Bearer {{accessToken}}
+
+### Refresh token
+POST {{baseUrl}}/api/user/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+### Crear cliente
+POST {{baseUrl}}/api/client
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Cliente Demo SL",
+  "cif": "B87654321",
+  "email": "cliente@demo.com",
+  "phone": "600000000",
+  "address": {
+    "street": "Calle Cliente",
+    "number": "20",
+    "postal": "28001",
+    "city": "Madrid",
+    "province": "Madrid"
+  }
+}
+
+### Listar clientes con filtros
+GET {{baseUrl}}/api/client?page=1&limit=10&name=Cliente&sort=-createdAt
+Authorization: Bearer {{accessToken}}
+
+### Obtener cliente
+GET {{baseUrl}}/api/client/{{clientId}}
+Authorization: Bearer {{accessToken}}
+
+### Actualizar cliente
+PUT {{baseUrl}}/api/client/{{clientId}}
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "phone": "611111111"
+}
+
+### Archivar cliente
+DELETE {{baseUrl}}/api/client/{{clientId}}?soft=true
+Authorization: Bearer {{accessToken}}
+
+### Listar clientes archivados
+GET {{baseUrl}}/api/client/archived
+Authorization: Bearer {{accessToken}}
+
+### Restaurar cliente
+PATCH {{baseUrl}}/api/client/{{clientId}}/restore
+Authorization: Bearer {{accessToken}}
+
+### Crear proyecto
+POST {{baseUrl}}/api/project
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "client": "{{clientId}}",
+  "name": "Reforma oficina",
+  "projectCode": "PR-001",
+  "address": {
+    "street": "Calle Obra",
+    "number": "30",
+    "postal": "28002",
+    "city": "Madrid",
+    "province": "Madrid"
+  },
+  "email": "obra@demo.com",
+  "notes": "Proyecto de reforma integral",
+  "active": true
+}
+
+### Listar proyectos
+GET {{baseUrl}}/api/project?page=1&limit=10&client={{clientId}}&active=true&sort=-createdAt
+Authorization: Bearer {{accessToken}}
+
+### Obtener proyecto
+GET {{baseUrl}}/api/project/{{projectId}}
+Authorization: Bearer {{accessToken}}
+
+### Crear albarán de horas
+POST {{baseUrl}}/api/deliverynote
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "project": "{{projectId}}",
+  "format": "hours",
+  "description": "Instalación eléctrica",
+  "workDate": "2025-01-15",
+  "workers": [
+    { "name": "Operario 1", "hours": 4 },
+    { "name": "Operario 2", "hours": 3 }
+  ]
+}
+
+### Crear albarán de material
+POST {{baseUrl}}/api/deliverynote
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "project": "{{projectId}}",
+  "format": "material",
+  "description": "Entrega de materiales",
+  "workDate": "2025-01-16",
+  "material": "Cemento",
+  "quantity": 10,
+  "unit": "sacos"
+}
+
+### Listar albaranes
+GET {{baseUrl}}/api/deliverynote?page=1&limit=10&project={{projectId}}&format=hours&signed=false&from=2025-01-01&to=2025-12-31&sort=-workDate
+Authorization: Bearer {{accessToken}}
+
+### Obtener albarán
+GET {{baseUrl}}/api/deliverynote/{{deliveryNoteId}}
+Authorization: Bearer {{accessToken}}
+
+### Descargar PDF
+GET {{baseUrl}}/api/deliverynote/pdf/{{deliveryNoteId}}
+Authorization: Bearer {{accessToken}}
+
+### Firmar albarán
+PATCH {{baseUrl}}/api/deliverynote/{{deliveryNoteId}}/sign
+Authorization: Bearer {{accessToken}}
+Content-Type: multipart/form-data; boundary=----BildyBoundary
+
+------BildyBoundary
+Content-Disposition: form-data; name="signature"; filename="signature.png"
+Content-Type: image/png
+
+< ./signature.png
+------BildyBoundary--
+
+### Borrar albarán no firmado
+DELETE {{baseUrl}}/api/deliverynote/{{deliveryNoteId}}
+Authorization: Bearer {{accessToken}}

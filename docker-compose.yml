@@ -1,0 +1,33 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: bildyapp-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  api:
+    build: .
+    container_name: bildyapp-api
+    restart: unless-stopped
+    depends_on:
+      - mongo
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      MONGODB_URI: mongodb://mongo:27017/bildyapp
+      JWT_ACCESS_SECRET: change_me_access_secret_local
+      JWT_REFRESH_SECRET: change_me_refresh_secret_local
+      JWT_ACCESS_EXPIRES_IN: 15m
+      JWT_REFRESH_EXPIRES_IN: 7d
+      BCRYPT_SALT_ROUNDS: 12
+      APP_URL: http://localhost:3000
+    volumes:
+      - ./uploads:/app/uploads
+
+volumes:
+  mongo_data:
